@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study — Thrust Vector Control</title>
+<meta name="description" content="Denzel Mardjuki: Mechanical Engineering student at Georgia Tech (planned Robotics minor). Thrust vector control, reinforcement learning and hardware projects.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Case study — Thrust Vector Control">
+<meta property="og:description" content="Denzel Mardjuki: Mechanical Engineering student at Georgia Tech (planned Robotics minor). Thrust vector control, reinforcement learning and hardware projects.">
+<meta property="og:url" content="https://denzelmardjuki.github.io/tvc.html">
+<meta property="og:image" content="https://denzelmardjuki.github.io/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0D0D0C">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0D0D0C}
+a{color:inherit;text-decoration:none;transition:opacity .25s}a:hover{opacity:.72}
+.grain{background-image:url(assets/grain.png)}
+.tk{background:linear-gradient(#5E5A53,#5E5A53) left top/14px 1px no-repeat,linear-gradient(#5E5A53,#5E5A53) left top/1px 14px no-repeat,linear-gradient(#5E5A53,#5E5A53) right top/14px 1px no-repeat,linear-gradient(#5E5A53,#5E5A53) right top/1px 14px no-repeat,linear-gradient(#5E5A53,#5E5A53) left bottom/14px 1px no-repeat,linear-gradient(#5E5A53,#5E5A53) left bottom/1px 14px no-repeat,linear-gradient(#5E5A53,#5E5A53) right bottom/14px 1px no-repeat,linear-gradient(#5E5A53,#5E5A53) right bottom/1px 14px no-repeat,#1A1A1A}
+.mono{font-family:'IBM Plex Mono',monospace}
+p{margin:0;font-size:17px;line-height:1.7;color:#A8A49C}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){.in{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
+@supports (animation-timeline:view()){.rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 24%}}}
+.lk:hover{opacity:1}.lk .ar{display:inline-block;transition:transform .3s}.lk:hover .ar{transform:translate(5px,-5px);color:#EEEBE5}
+.seq{background:url(assets/tvc-matlab-sim.webp) 0% 0%/800% 800% no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent);mask-image:radial-gradient(closest-side,#000 74%,transparent)}
+@keyframes sx{from{background-position-x:0%}to{background-position-x:100%}}@keyframes sy{from{background-position-y:0%}to{background-position-y:100%}}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}@keyframes glow{0%,100%{box-shadow:0 0 0 3px #0D0D0C,0 0 10px 1px rgba(255,107,44,.4)}50%{box-shadow:0 0 0 3px #0D0D0C,0 0 18px 3px rgba(255,107,44,.85)}}
+@media (prefers-reduced-motion:no-preference){.seq{animation:sx .625s steps(8,jump-none) infinite,sy 5s steps(8,jump-none) infinite}.ring{animation:ping 2.4s cubic-bezier(0,0,.2,1) infinite}.core{animation:glow 2.4s ease-in-out infinite}}
+@media (max-width:1180px){.fitw{width:auto!important;max-width:100%!important}}
+</style>
+</head>
+<body>
+<div class="grain" style="background-color: #0D0D0C; color: #EEEBE5; font-family: 'Inter Tight', system-ui, sans-serif; min-height: 100vh">
+
+<header style="position: sticky; top: 0; z-index: 10; background: rgba(13,13,12,0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid #26241F">
+<nav style="max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+<a href="index.html" style="display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; letter-spacing: 0.14em"><span style="width: 8px; height: 8px; background: #FF6B2C"></span>DENZEL MARDJUKI</a>
+<div class="mono" style="display: flex; gap: 28px; font-size: 12px; letter-spacing: 0.08em; color: #A8A49C">
+<a href="index.html">HOME</a>
+<a href="work.html" style="color: #EEEBE5">WORK</a>
+<a href="about.html">ABOUT</a>
+</div>
+</nav>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px)">
+
+<section style="padding: 80px 0 56px; display: flex; flex-direction: column; gap: 28px">
+<a class="in mono" href="work.html" style="font-size: 12px; letter-spacing: 0.1em; color: #8C887F">← WORK / <span style="color: #FF6B2C">01</span></a>
+<h1 class="in" style="animation-delay: 0.1s; margin: 0; font-weight: 400; font-size: clamp(48px, 6.4vw, 96px); line-height: 0.98; letter-spacing: -0.045em">Thrust Vector Control (TVC)</h1>
+
+<div class="in" style="animation-delay: 0.3s; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border-top: 1px solid #26241F; border-bottom: 1px solid #26241F; margin-top: 12px">
+<div style="padding: 18px 16px 18px 0; display: flex; flex-direction: column; gap: 6px"><span class="mono" style="font-size: 11px; letter-spacing: 0.08em; color: #8C887F">ROLE</span><span style="font-size: 16px">Responsible Engineer</span></div>
+<div class="fitw" style="padding: 18px 16px; display: flex; flex-direction: column; gap: 6px; width: 278px"><span class="mono" style="font-size: 11px; letter-spacing: 0.08em; color: rgb(140, 136, 127)">TEAM</span><span style="font-size: 16px">Yellow Jacket Space Program (YJSP)</span></div>
+<div class="fitw" style="padding: 18px 16px; display: flex; flex-direction: column; gap: 6px; width: 275px"><span class="mono" style="font-size: 11px; letter-spacing: 0.08em; color: #8C887F">TIMELINE</span><span style="font-size: 16px">Feb 2026 — present</span></div>
+<div style="padding: 18px 16px; display: flex; flex-direction: column; gap: 6px"><span class="mono" style="font-size: 11px; letter-spacing: 0.08em; color: rgb(140, 136, 127)">STATUS</span><span style="font-size: 16px; display: flex; align-items: center; gap: 8px"><span style="width: 7px; height: 7px; border-radius: 50%; background: rgb(255, 107, 44)"></span>Post-PDR · Ongoing Hardware Testing</span></div>
+</div>
+</section>
+
+<figure class="in" style="animation-delay: 0.35s; margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="position: relative; aspect-ratio: 16 / 9; background: #070A0E; overflow: hidden"><img loading="lazy" decoding="async" src="assets/tvc-cover.webp" alt="Render of the TVC gimbal, actuators and engine on the Hopper, with the engine tilted" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"><div class="tk" style="position: absolute; inset: 0; background-color: transparent; pointer-events: none"></div></div>
+
+</figure>
+
+<section class="rv" style="display: flex; flex-wrap: wrap; gap: 24px 64px; padding: 120px 0 0">
+<div class="mono" style="flex: 0 0 240px; font-size: 12px; letter-spacing: 0.1em; color: #8C887F"><span style="color: #FF6B2C">01</span> — CONTEXT</div>
+<div style="flex: 1 1 560px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-weight: 400; font-size: 34px; letter-spacing: -0.02em; line-height: 1.2">Steering The Vehicle</h2>
+<p>During the latter half of 2025, YJSP began its first "Hopper" vehicle program as a part of the Collegiate Propulsive Lander Challenge - aiming to lift off, climb to 50m and perform a controlled landing. TVC is an essential system to control the direction of the propellant exhaust ejected by the rocket's engine, and consequently keep the rocket pointing in the correct path.</p>
+<p>I joined the team as its first TVC responsible engineer during the Spring semester of 2026. I have had the pleasure of choosing its architecture, taking its design from napkin sketch to CAD, building its kinematic models, and now finally manufacturing and testing. I work with an emphasis on strong reasoning in design and analysis, along with intentional process documentation to lay down foundational work for proceeding YJSP engineers.</p>
+</div>
+</section>
+
+<section class="rv" style="display: flex; flex-wrap: wrap; gap: 24px 64px; padding: 112px 0 0">
+<div class="mono" style="flex: 0 0 240px; font-size: 12px; letter-spacing: 0.1em; color: #8C887F"><span style="color: #FF6B2C">02</span> — REQUIREMENTS</div>
+<div style="flex: 1 1 560px; min-width: 0; max-width: 760px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; padding: 16px 0; border-top: 1px solid #45413A; border-bottom: 1px solid #26241F"><span style="font-size: 16px; color: #A8A49C">Degrees of Freedom</span><span class="mono" style="font-size: 15px">PITCH · YAW</span></div>
+<div style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #26241F"><span style="font-size: 16px; color: rgb(168, 164, 156)">Angular Range</span><span class="mono" style="font-size: 15px">±8°</span></div>
+<div style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #26241F"><span style="font-size: 16px; color: #A8A49C">Angular (Slew) Rate</span><span class="mono" style="font-size: 15px">20.5°/s</span></div>
+<div style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #26241F"><span style="font-size: 16px; color: rgb(168, 164, 156)">Angular Acceleration</span><span class="mono" style="font-size: 15px">235°/s²</span></div>
+<div style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #26241F"><span style="font-size: 16px; color: rgb(168, 164, 156)">Positioning Accuracy</span><span class="mono" style="font-size: 15px">±0.1°</span></div>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 24px 64px; padding: 112px 0 0">
+<div class="mono rv" style="flex: 0 0 240px; font-size: 12px; letter-spacing: 0.1em; color: #8C887F"><span style="color: #FF6B2C">03</span> — KEY DECISIONS</div>
+<div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 72px">
+
+<div class="rv" style="display: flex; flex-wrap: wrap; gap: 32px">
+<div class="tk" style="flex: 1 1 300px; align-self: stretch; position: relative; min-height: 340px"><img loading="lazy" decoding="async" src="assets/tvc-struts.webp" alt="CAD model of the secondary thrust structure struts" style="position: absolute; top: 24px; left: 24px; width: calc(100% - 48px); height: calc(100% - 48px); object-fit: contain"></div>
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<h3 style="margin: 0; font-weight: 400; font-size: 25px; letter-spacing: -0.015em; line-height: 1.25">Developing a secondary thrust structure</h3>
+<p>Our actuators were long relative to our engine, meaning that fitting them would have to stretch the gimbal taller. That created two separate problems: a higher pivot point which scales the engine's mass moment of inertia by the square of distance (hugely cutting our angular acceleration), and increased yoke lengths which would see more bending (costing our angular positioning accuracy). By creating a secondary thrust structure, we were able to let the gimbal sit lower and spread the thrust load across more members for less deflection overall. This also opened up room for other subsystems' sensors and plumbing.</p>
+<p style="color: #EEEBE5; border-top: 1px solid #26241F; padding-top: 16px">The result: 19× less deflection and 52% lower gimbaled inertia, gaining more accuracy while needing less-strong actuators</p>
+</div>
+</div>
+
+
+
+<div class="rv" style="display: flex; flex-wrap: wrap; gap: 32px">
+<div class="tk" style="flex: 1 1 300px; align-self: stretch; position: relative; min-height: 340px"><img loading="lazy" decoding="async" src="assets/tvc-inverse-kinematics.webp" alt="Inverse kinematics: the engine tilted by angle theta about the gimbal pivot, with actuator lengths L1 and L2" style="position: absolute; top: 24px; left: 24px; width: calc(100% - 48px); height: calc(100% - 48px); object-fit: contain"></div>
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<h3 style="margin: 0; font-weight: 400; font-size: 25px; letter-spacing: -0.015em; line-height: 1.25">Sizing with 3D kinematics</h3>
+<p>We would need inverse kinematics eventually, since our flight controller would have to take actuator position inputs to output some commanded angle. But I moved that work to the start of the design process instead, so we could get an accurate shot at design earlier. Solving the gimbal's force, torque and length vectors revealed the actuator's orientation and position at every angle, which would tell us how much mechanical leverage it would have in turning the engine. This was something a 2D sizing sheet could not at all capture, especially due to our system's coupled kinematics.</p>
+<p style="color: #EEEBE5; border-top: 1px solid #26241F; padding-top: 16px">The result: it exposed a ~16% discrepancy in how the actuator forces had been sized</p>
+
+</div>
+</div>
+</div>
+</section>
+
+<section class="rv" style="display: flex; flex-wrap: wrap; gap: 24px 64px; padding: 112px 0 0">
+<div class="mono" style="flex: 0 0 240px; font-size: 12px; letter-spacing: 0.1em; color: #8C887F"><span style="color: #FF6B2C">04</span> — KINEMATICS</div>
+<div style="flex: 1 1 560px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-weight: 400; font-size: 34px; letter-spacing: -0.02em; line-height: 1.2">The Coupled Kinematics</h2>
+<p>The non co-planar axes of both actuators, which sit attached to the same engine, bring about a coupled relationship where one axis' control necessitates the movement of another. I used a MATLAB script to solve for a rotation matrix at every angle, which revealed the position and orientation of our system's linkages. I broke down this data to specify our required actuator specifications (force, linear speed, positioning accuracy), along with maximum misalignment angles and the maximum forces the engine clevis bracket would experience in every direction.</p>
+
+
+</div>
+</section>
+
+<section class="rv" style="display: flex; flex-wrap: wrap; gap: 24px 64px; padding: 112px 0 0">
+<div class="mono" style="flex: 0 0 240px; font-size: 12px; letter-spacing: 0.1em; color: #8C887F"><span style="color: rgb(255, 107, 44)">05</span> — STATUS</div>
+<div style="flex: 1 1 560px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-weight: 400; font-size: 34px; letter-spacing: -0.02em; line-height: 1.2">Follow Our Timeline</h2>
+<div style="position: relative; display: flex; flex-direction: column">
+<span aria-hidden="true" style="position: absolute; left: 4px; top: 32px; bottom: 40px; width: 1px; background: #3A3732"></span>
+<div style="display: grid; grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: 16px; padding: 18px 0; align-items: start"><span style="position: relative; width: 9px; height: 9px; margin: 7px 0 0 0; border-radius: 50%; background: rgb(255, 107, 44); box-shadow: 0 0 0 3px #0D0D0C"></span><span class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #8C887F; padding-top: 5px">DONE</span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px">Requirements and trade studies</span><span style="font-size: 15px; line-height: 1.6; color: #A8A49C">Chose design architecture to meet GNC's Monte-Carlo modeled gimballing requirements</span></div></div>
+<div style="display: grid; grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: 16px; padding: 18px 0; align-items: start"><span style="position: relative; width: 9px; height: 9px; margin: 7px 0 0 0; border-radius: 50%; background: rgb(255, 107, 44); box-shadow: 0 0 0 3px #0D0D0C"></span><span class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #8C887F; padding-top: 5px">DONE</span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px">Design and CAD</span><span style="font-size: 15px; line-height: 1.6; color: #A8A49C">Took napkin sketches to full CAD</span></div></div>
+<div style="display: grid; grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: 16px; padding: 18px 0; align-items: start"><span style="position: relative; width: 9px; height: 9px; margin: 7px 0 0 0; border-radius: 50%; background: rgb(255, 107, 44); box-shadow: 0 0 0 3px #0D0D0C"></span><span class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #8C887F; padding-top: 5px">DONE</span><div class="fitw" style="display: flex; flex-direction: column; gap: 6px; width: 645px"><span style="font-size: 18px">Kinematic and Structural analysis</span><span style="font-size: 15px; line-height: 1.6; color: #A8A49C">Solved inverse kinematics models, conducted hand calculations and modeled load cases in FEA</span></div></div>
+<div style="display: grid; grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: 16px; padding: 18px 0; align-items: start"><span style="position: relative; width: 9px; height: 9px; margin: 7px 0 0 0; border-radius: 50%; background: rgb(255, 107, 44); box-shadow: 0 0 0 3px #0D0D0C"></span><span class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #8C887F; padding-top: 5px">DONE</span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px">Preliminary design review</span><span style="font-size: 15px; line-height: 1.6; color: #A8A49C">Reviewed designs, analyses, manufacturing and testing plans with the team</span></div></div>
+<div style="display: grid; grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: 16px; padding: 18px 0; align-items: start"><span style="position: relative; width: 9px; height: 9px; margin: 7px 0 0 0"><span class="ring" style="position: absolute; inset: 0px; border-radius: 50%; border: 1.5px solid rgb(255, 107, 44)"></span><span class="core" style="position: absolute; inset: 0px; border-radius: 50%; background: rgb(255, 107, 44); box-shadow: 0 0 0 3px #0D0D0C, 0 0 12px 2px rgba(255,107,44,0.55)"></span></span><span class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #8C887F; padding-top: 5px">IN PROGRESS</span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px">Manufacturing</span><span style="font-size: 15px; line-height: 1.6; color: #A8A49C">Coming soon</span></div></div>
+<div style="display: grid; grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: 16px; padding: 18px 0; align-items: start"><span style="position: relative; width: 9px; height: 9px; margin: 7px 0 0 0"><span class="ring" style="position: absolute; inset: 0px; border-radius: 50%; border: 1.5px solid rgb(255, 107, 44)"></span><span class="core" style="position: absolute; inset: 0px; border-radius: 50%; background: rgb(255, 107, 44); box-shadow: 0 0 0 3px #0D0D0C, 0 0 12px 2px rgba(255,107,44,0.55)"></span></span><span class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #8C887F; padding-top: 5px">IN PROGRESS</span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px">Testing</span><span style="font-size: 15px; line-height: 1.6; color: #A8A49C">Coming soon</span></div></div>
+<div style="display: grid; grid-template-columns: 24px 112px minmax(0, 1fr); column-gap: 16px; padding: 18px 0; align-items: start"><span style="position: relative; width: 9px; height: 9px; margin: 7px 0 0 0; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #5E5A53; background: #0D0D0C; box-shadow: 0 0 0 3px #0D0D0C"></span><span class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #8C887F; padding-top: 5px">UP NEXT</span><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px">Flight</span><span style="font-size: 15px; line-height: 1.6; color: #A8A49C">Coming soon</span></div></div>
+</div>
+
+</div>
+</section>
+
+<a class="rv" href="work.html" style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; margin: 128px 0 0; padding: 40px 0; border-top: 1px solid #26241F"><span class="mono" style="font-size: 12px; letter-spacing: 0.1em; color: #8C887F"><br></span><span style="font-size: 32px; letter-spacing: -0.37px; line-height: 1.25">See a complete list of my other work here →</span></a>
+</main>
+
+<footer id="contact" style="border-top: 1px solid #26241F">
+<div style="max-width: 1240px; margin: 0 auto; padding: 96px clamp(20px, 4vw, 48px) 72px">
+<div class="rv" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px">
+
+<h2 style="margin: 0; font-weight: 400; font-size: clamp(30px, 3vw, 40px); letter-spacing: -0.03em; line-height: 1">Reach Out!</h2>
+</div>
+<div class="rv" style="display: flex; flex-direction: column">
+<a class="lk" href="mailto:dmardjuki3@gatech.edu" data-copy="dmardjuki3@gatech.edu" title="Copy email" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 32px; padding: 16px 0; border-top: 1px solid #45413A"><span class="mono" style="flex: 0 0 120px; font-size: 11px; letter-spacing: 0.1em; color: #8C887F">EMAIL</span><span style="flex: 1 1 360px; font-size: 19px; letter-spacing: -0.01em">dmardjuki3@gatech.edu</span><span class="ar" style="font-size: 17px; color: #8C887F">↗</span></a>
+<a class="lk" href="https://www.linkedin.com/in/denzel-mardjuki" target="_blank" rel="noopener" target="_blank" rel="noopener noreferrer" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 32px; padding: 16px 0; border-top: 1px solid #26241F"><span class="mono" style="flex: 0 0 120px; font-size: 11px; letter-spacing: 0.1em; color: #8C887F">LINKEDIN</span><span style="flex: 1 1 360px; font-size: 19px; letter-spacing: -0.01em">linkedin.com/in/denzel-mardjuki</span><span class="ar" style="font-size: 17px; color: #8C887F">↗</span></a>
+<a class="lk" href="https://github.com/denzelmardjuki" target="_blank" rel="noopener" target="_blank" rel="noopener noreferrer" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 32px; padding: 16px 0; border-top: 1px solid #26241F"><span class="mono" style="flex: 0 0 120px; font-size: 11px; letter-spacing: 0.1em; color: #8C887F">GITHUB</span><span style="flex: 1 1 360px; font-size: 19px; letter-spacing: -0.01em">github.com/denzelmardjuki</span><span class="ar" style="font-size: 17px; color: #8C887F">↗</span></a>
+<a class="lk" href="resume.pdf" target="_blank" rel="noopener" style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 32px; padding: 16px 0; border-top: 1px solid #26241F; border-bottom: 1px solid #26241F"><span class="mono" style="flex: 0 0 120px; font-size: 11px; letter-spacing: 0.1em; color: #8C887F">RÉSUMÉ</span><span style="flex: 1 1 360px; font-size: 19px; letter-spacing: -0.01em">Download PDF</span><span class="ar" style="font-size: 17px; color: #8C887F">↗</span></a>
+</div>
+<div class="mono" style="margin-top: 40px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 11px; letter-spacing: 0.08em; color: #8C887F"><span>ATLANTA, GA — <span data-clock>EST</span></span><span>33.7756° N, 84.3963° W</span><span>© 2026 DENZEL MARDJUKI</span></div>
+</div>
+</footer>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
